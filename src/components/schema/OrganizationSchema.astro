@@ -1,26 +1,61 @@
 ---
 /**
- * JSON-LD de entidad médica (MedicalClinic / Physician / Dentist / MedicalOrganization).
- * Incluye especialidades, geo, horarios y equipo médico. Se incluye una vez por sitio.
+ * JSON-LD de la entidad médica (Dentist) + los médicos del equipo, en un
+ * único @graph con @id estables para que otras páginas puedan referenciarlos.
+ * Conserva todos los campos del JSON-LD de la landing original.
  */
 import { SITE, socialUrls } from '../../config/site.config';
 
 const b = SITE.business;
+const idNegocio = `${SITE.url}/#consultorio`;
 
-const schema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
+const personas = SITE.medicalTeam.map((m) => {
+  const persona: Record<string, unknown> = {
+    '@type': 'Person',
+    '@id': `${SITE.url}/#${m.id}`,
+    name: m.name.replace(/^Dra?\.\s*/, ''),
+    honorificPrefix: m.name.startsWith('Dra.') ? 'Dra.' : 'Dr.',
+    jobTitle: m.title.split('·')[0].trim(),
+    description: m.bio,
+    image: new URL(m.photo, SITE.url).href,
+    worksFor: { '@id': idNegocio },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: m.university },
+    hasCredential: [
+      {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Cédula Profesional',
+        identifier: m.license.replace(/\D/g, ''),
+        recognizedBy: { '@type': 'GovernmentOrganization', name: 'Secretaría de Educación Pública (SEP)' },
+      },
+      {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'Aviso de Funcionamiento',
+        identifier: b.cofepris,
+        recognizedBy: { '@type': 'GovernmentOrganization', name: 'COFEPRIS' },
+      },
+    ],
+    knowsAbout: ['Odontología integral', ...SITE.services.map((s) => s.name)],
+  };
+  if (m.sameAs.length) persona.sameAs = m.sameAs;
+  return persona;
+});
+
+const negocio: Record<string, unknown> = {
   '@type': b.type,
+  '@id': idNegocio,
   name: SITE.name,
   legalName: b.legalName,
-  url: SITE.url,
+  description: SITE.description,
+  url: `${SITE.url}/`,
   logo: new URL(SITE.logo, SITE.url).href,
   image: new URL(SITE.ogImage, SITE.url).href,
   email: b.email,
   telephone: b.phone,
   priceRange: b.priceRange,
+  currenciesAccepted: b.currenciesAccepted,
+  paymentAccepted: b.paymentAccepted,
   medicalSpecialty: b.specialties,
   isAcceptingNewPatients: b.acceptingNewPatients,
-  sameAs: socialUrls(),
   address: {
     '@type': 'PostalAddress',
     streetAddress: b.address.street,
@@ -29,22 +64,50 @@ const schema: Record<string, unknown> = {
     postalCode: b.address.zip,
     addressCountry: b.address.country,
   },
+  geo: { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng },
+  areaServed: [
+    { '@type': 'City', name: b.address.city },
+    { '@type': 'Place', name: b.zone },
+  ],
+  availableService: SITE.services.map((s) => ({
+    '@type': 'MedicalProcedure',
+    name: s.name,
+    url: `${SITE.url}/servicios/${s.slug}`,
+    procedureType: 'https://schema.org/NoninvasiveProcedure',
+  })),
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '19:00',
+    },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '14:00' },
+  ],
+  hasMap: b.mapUrl,
+  potentialAction: {
+    '@type': 'ReserveAction',
+    name: 'Agendar cita por WhatsApp',
+    target: `https://wa.me/${b.whatsapp}`,
+  },
 };
 
-if (b.geo.lat) {
-  schema.geo = { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng };
+// Solo se emite si hay reseñas reales configuradas (ver nota en site.config.ts)
+if (b.rating) {
+  negocio.aggregateRating = {
+    '@type': 'AggregateRating',
+    ratingValue: b.rating.value,
+    reviewCount: b.rating.count,
+    bestRating: '5',
+  };
 }
-if (b.openingHours.length) schema.openingHours = b.openingHours;
+if (personas.length) {
+  negocio.employee = personas.map((p) => ({ '@id': p['@id'] }));
+  negocio.founder = { '@id': personas[0]['@id'] };
+}
+const redes = socialUrls();
+if (redes.length) negocio.sameAs = redes;
 
-// Equipo médico como empleados (refuerza E-E-A-T a nivel entidad)
-if (SITE.medicalTeam.length) {
-  schema.employee = SITE.medicalTeam.map((m) => ({
-    '@type': 'Physician',
-    name: m.name,
-    jobTitle: m.title,
-    image: new URL(m.photo, SITE.url).href,
-    sameAs: m.sameAs,
-  }));
-}
+const schema = { '@context': 'https://schema.org', '@graph': [negocio, ...personas] };
 ---
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

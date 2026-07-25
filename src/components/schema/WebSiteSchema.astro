@@ -4,9 +4,11 @@ import { SITE } from '../../config/site.config';
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
   name: SITE.name,
-  url: SITE.url,
-  inLanguage: SITE.lang,
+  url: `${SITE.url}/`,
+  inLanguage: SITE.locale.replace('_', '-'),
+  publisher: { '@id': `${SITE.url}/#consultorio` },
 };
 ---
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

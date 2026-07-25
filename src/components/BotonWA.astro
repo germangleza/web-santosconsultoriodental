@@ -1,0 +1,26 @@
+---
+/**
+ * CTA a WhatsApp con mensaje prellenado. Único punto por el que pasan todos
+ * los botones verdes del sitio, para que el número y el formato del mensaje
+ * salgan siempre de site.config.ts.
+ */
+import IconoWA from './IconoWA.astro';
+import { waLink } from '../config/site.config';
+
+interface Props {
+  mensaje: string;
+  grande?: boolean;
+  icono?: number;
+  class?: string;
+}
+const { mensaje, grande = false, icono = 21, class: clase = '' } = Astro.props;
+---
+<a
+  class:list={['btn', 'btn--wa', grande && 'btn--grande', clase]}
+  href={waLink(mensaje)}
+  target="_blank"
+  rel="noopener"
+>
+  <IconoWA size={icono} />
+  <slot />
+</a>

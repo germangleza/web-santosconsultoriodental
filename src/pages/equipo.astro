@@ -1,48 +1,102 @@
 ---
 /** Página del equipo médico: se genera sola desde site.config.ts. Señal E-E-A-T central. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BotonWA from '../components/BotonWA.astro';
+import CierreCTA from '../components/CierreCTA.astro';
+import BreadcrumbSchema from '../components/schema/BreadcrumbSchema.astro';
 import { SITE } from '../config/site.config';
 
+const b = SITE.business;
+// Los perfiles Person completos ya se emiten en el @graph de OrganizationSchema;
+// aquí solo se declara que esta página es la ficha de esos profesionales.
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  itemListElement: SITE.medicalTeam.map((m, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    item: {
-      '@type': 'Physician',
-      name: m.name,
-      jobTitle: m.title,
-      identifier: m.license,
-      image: new URL(m.photo, SITE.url).href,
-      alumniOf: m.university,
-      sameAs: m.sameAs,
-      worksFor: { '@type': SITE.business.type, name: SITE.name },
-    },
-  })),
+  '@type': 'ProfilePage',
+  '@id': `${SITE.url}/equipo#pagina`,
+  name: `Equipo de ${SITE.name}`,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: SITE.medicalTeam.map((m) => ({ '@id': `${SITE.url}/#${m.id}` })),
 };
 ---
-<BaseLayout title="Nuestro equipo médico" description={`Conoce a los especialistas de ${SITE.name}: credenciales, formación y experiencia.`}>
-  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
-  <h1>Nuestro equipo médico</h1>
-  <div class="team-grid">
-    {SITE.medicalTeam.map((m) => (
-      <article class="team-card">
-        <img src={m.photo} alt={m.name} width="120" height="120" loading="lazy" />
-        <h2>{m.name}</h2>
-        <p class="team-title">{m.title}</p>
-        <p class="team-creds">{m.license}{m.licenseSpecialty && ` · ${m.licenseSpecialty}`}</p>
-        <p class="team-uni">{m.university}</p>
-        <p>{m.bio}</p>
-      </article>
-    ))}
-  </div>
+<BaseLayout
+  title="La doctora"
+  description={`Conoce a ${SITE.medicalTeam[0].name}, cirujana dentista en ${b.address.city}: formación, cédula profesional y enfoque de atención.`}
+>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+  <BreadcrumbSchema items={[{ name: 'La doctora', url: '/equipo' }]} />
+
+  <section class="cabecera">
+    <div class="contenedor">
+      <nav class="migas" aria-label="Migas de pan">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li><span aria-current="page">La doctora</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Quién te va a atender</p>
+      <h1 class="rev con-aureola">Una odontóloga <span class="sin-corte"><span class="aureola">titulada</span>,</span> no una franquicia</h1>
+      <p class="entrada">
+        En {SITE.name} te atiende siempre la misma persona. Aquí están sus credenciales, verificables por ti.
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--compacta">
+    <div class="contenedor">
+      <div class="equipo">
+        {SITE.medicalTeam.map((m) => (
+          <article class="medico rev">
+            <div class="medico__foto">
+              <img src={m.photo} alt={`${m.name}, ${m.title}`} width="880" height="1100" loading="lazy" />
+            </div>
+            <div>
+              <h2>{m.name}</h2>
+              <p class="medico__rol">{m.title}</p>
+              <p>{m.bio}</p>
+
+              <ul class="medico__credenciales">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 10-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  <span><b>Cirujana Dentista</b> — {m.university}</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span><b>{m.license}</b>{m.licenseIssuer && <> · {m.licenseIssuer}</>}</span>
+                </li>
+                {m.licenseSpecialty && (
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span><b>{m.licenseSpecialty}</b></span>
+                  </li>
+                )}
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                  <span><b>Aviso de Funcionamiento COFEPRIS {b.cofepris}</b> — consultorio registrado</span>
+                </li>
+              </ul>
+
+              <div style="margin-top:2em;">
+                <BotonWA mensaje={`Hola, quiero agendar una cita con ${m.name}.`}>Agendar con la doctora</BotonWA>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="tarjeta-nota" style="max-width:70ch;">
+        <strong>Cómo verificar una cédula profesional.</strong>
+        <p style="margin:.6em 0 0;">
+          Cualquier cédula puede consultarse en el Registro Nacional de Profesionistas de la SEP con el nombre del
+          profesional. Te recomendamos hacerlo aquí y en cualquier consultorio al que acudas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CierreCTA
+    eyebrow="Agenda"
+    titulo="¿Nos vemos en el consultorio?"
+    texto="Escríbenos por WhatsApp: te respondemos el mismo día, te damos tu horario y sabes el costo antes de venir."
+    mensaje="Hola, quiero agendar una cita."
+  />
 </BaseLayout>
-<style>
-  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
-  .team-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; }
-  .team-card img { border-radius: 50%; object-fit: cover; background: #eee; }
-  .team-card h2 { margin: 0.75rem 0 0.25rem; font-size: 1.15rem; }
-  .team-title { margin: 0; color: #0e7490; font-weight: 500; font-size: 0.95rem; }
-  .team-creds, .team-uni { margin: 0.15rem 0; color: #666; font-size: 0.85rem; }
-</style>

@@ -3,7 +3,7 @@
  * <SEO /> — Componente central de SEO. Se usa dentro de <head> en BaseLayout.
  * Genera: title, description, canonical, Open Graph, Twitter Cards, robots.
  */
-import { SITE } from '../config/site.config';
+import { SITE, urlCanonica } from '../config/site.config';
 
 interface Props {
   title?: string;
@@ -29,14 +29,14 @@ const {
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${SITE.name}` : SITE.title;
-const canonical = Astro.props.canonical ?? new URL(Astro.url.pathname, SITE.url).href;
+const canonical = Astro.props.canonical ?? urlCanonica(Astro.url.pathname);
 const ogImage = new URL(image, SITE.url).href;
 ---
 
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
 
 <!-- Open Graph -->
 <meta property="og:type" content={type} />

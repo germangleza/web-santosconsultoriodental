@@ -1,0 +1,36 @@
+---
+/**
+ * Acordeón de preguntas frecuentes + FAQPage schema en un solo componente,
+ * para que lo que ve el paciente y lo que lee Google nunca se desincronicen.
+ * El JS del acordeón vive en BaseLayout (delegación por clase .faq__btn).
+ */
+import FAQSchema from './schema/FAQSchema.astro';
+
+interface FAQ { question: string; answer: string }
+interface Props {
+  faqs: FAQ[];
+  /** Prefijo de ids — cámbialo si hay dos acordeones en la misma página */
+  id?: string;
+  schema?: boolean;
+}
+const { faqs, id = 'faq', schema = true } = Astro.props;
+---
+{schema && <FAQSchema faqs={faqs} />}
+
+<div class="faq__lista rev" data-d="1">
+  {faqs.map((f, i) => (
+    <div class="faq__item">
+      <h3>
+        <button
+          class="faq__btn"
+          aria-expanded="false"
+          aria-controls={`${id}-p${i + 1}`}
+          id={`${id}-b${i + 1}`}
+        >{f.question}</button>
+      </h3>
+      <div class="faq__resp" id={`${id}-p${i + 1}`} role="region" aria-labelledby={`${id}-b${i + 1}`}>
+        <div><p>{f.answer}</p></div>
+      </div>
+    </div>
+  ))}
+</div>

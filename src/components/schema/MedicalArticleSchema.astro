@@ -4,7 +4,7 @@
  * El campo "reviewedBy" con credenciales es LA señal E-E-A-T más importante
  * para contenido médico en Google.
  */
-import { SITE, getTeamMember } from '../../config/site.config';
+import { SITE, getTeamMember, urlCanonica } from '../../config/site.config';
 
 interface Props {
   title: string;
@@ -44,7 +44,7 @@ const schema: Record<string, unknown> = {
     name: SITE.name,
     logo: { '@type': 'ImageObject', url: new URL(SITE.logo, SITE.url).href },
   },
-  mainEntityOfPage: { '@type': 'WebPage', '@id': Astro.url.href },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': urlCanonica(Astro.url.pathname) },
 };
 
 if (reviewer) {
@@ -52,4 +52,4 @@ if (reviewer) {
   if (reviewDate) schema.lastReviewed = reviewDate;
 }
 ---
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

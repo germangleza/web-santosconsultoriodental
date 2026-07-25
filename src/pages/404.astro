@@ -1,7 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BotonWA from '../components/BotonWA.astro';
 ---
 <BaseLayout title="Página no encontrada" noindex={true}>
-  <h1>404 — No encontramos esta página</h1>
-  <p>Puede que el enlace haya cambiado. <a href="/">Volver al inicio</a> o visita el <a href="/blog">blog</a>.</p>
+  <section class="error-404">
+    <div class="contenedor">
+      <p class="eyebrow eyebrow--centrado">Error 404</p>
+      <h1 class="rev con-aureola">No encontramos esa <span class="aureola">página</span></h1>
+      <p>Puede que el enlace haya cambiado. Desde aquí puedes volver al inicio, ver los tratamientos o escribirnos directo.</p>
+      <div class="cierre__botones">
+        <BotonWA mensaje="Hola, no encontré lo que buscaba en su sitio.">Escribir por WhatsApp</BotonWA>
+        <a class="btn btn--linea" href="/servicios">Ver tratamientos</a>
+        <a class="btn btn--linea" href="/">Volver al inicio</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

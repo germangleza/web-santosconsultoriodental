@@ -1,30 +1,55 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CierreCTA from '../../components/CierreCTA.astro';
+import BreadcrumbSchema from '../../components/schema/BreadcrumbSchema.astro';
 import { SITE } from '../../config/site.config';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 <BaseLayout title={SITE.blog.title} description={SITE.blog.description}>
-  <h1>{SITE.blog.title}</h1>
-  <ul class="post-list">
-    {posts.map((post) => (
-      <li>
-        <a href={`/blog/${post.id}`}>
-          <h2>{post.data.title}</h2>
-        </a>
-        <p>{post.data.description}</p>
-        <time datetime={post.data.pubDate.toISOString()}>
-          {post.data.pubDate.toLocaleDateString(SITE.lang, { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-      </li>
-    ))}
-  </ul>
+  <BreadcrumbSchema items={[{ name: SITE.blog.title, url: '/blog' }]} />
+
+  <section class="cabecera">
+    <div class="contenedor">
+      <nav class="migas" aria-label="Migas de pan">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li><span aria-current="page">{SITE.blog.title}</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">{SITE.blog.title}</p>
+      <h1 class="rev con-aureola">Dudas de <span class="sin-corte"><span class="aureola">pacientes</span>,</span> respondidas</h1>
+      <p class="entrada">{SITE.blog.description}</p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--compacta">
+    <div class="contenedor">
+      {posts.length === 0 ? (
+        <p class="medida">Todavía no hay artículos publicados. Vuelve pronto.</p>
+      ) : (
+        <ul class="lista-posts">
+          {posts.map((post, i) => (
+            <li class="rev" data-d={String(i % 3)}>
+              <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
+              <p>{post.data.description}</p>
+              <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+
+  <CierreCTA
+    eyebrow="¿Prefieres preguntar?"
+    titulo="Escríbenos tu duda"
+    texto="Te respondemos el mismo día por WhatsApp. Si necesitas venir, te damos tu horario y sabes el costo antes de la cita."
+    mensaje="Hola, tengo una duda sobre un tratamiento."
+    cta="Preguntar por WhatsApp"
+  />
 </BaseLayout>
-<style>
-  .post-list { list-style: none; padding: 0; display: grid; gap: 2rem; }
-  .post-list a { text-decoration: none; color: inherit; }
-  .post-list h2 { margin-bottom: 0.25rem; }
-  .post-list time { color: #666; font-size: 0.9rem; }
-</style>

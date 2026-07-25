@@ -1,0 +1,46 @@
+---
+/** Sección de cierre con los dos CTA (WhatsApp / llamar). Se repite al final de cada página. */
+import BotonWA from './BotonWA.astro';
+import { SITE, telLink } from '../config/site.config';
+
+interface Props {
+  eyebrow?: string;
+  titulo?: string;
+  texto?: string;
+  mensaje?: string;
+  cta?: string;
+}
+const {
+  eyebrow = 'Último paso',
+  titulo = 'Esa molestia no se va a quitar sola',
+  texto = 'Cada mes que pasa, un tratamiento sencillo se vuelve uno caro. Escríbenos hoy por WhatsApp: te respondemos el mismo día, te damos tu horario y sabes el costo antes de venir.',
+  mensaje = 'Hola, quiero agendar mi cita. Vi su página.',
+  cta = 'Quiero mi cita por WhatsApp',
+} = Astro.props;
+---
+<section class="seccion cierre" id="contacto">
+  <div class="contenedor">
+    <p class="eyebrow eyebrow--claro eyebrow--centrado rev">{eyebrow}</p>
+    <h2 class="rev">{titulo}</h2>
+    <p class="rev" data-d="1">{texto}</p>
+    <div class="cierre__botones rev" data-d="1">
+      <BotonWA mensaje={mensaje} grande>{cta}</BotonWA>
+      <a class="btn btn--linea-claro btn--grande" href={telLink}>Prefiero llamar</a>
+    </div>
+    <div class="cierre__datos rev" data-d="2">
+      <div>
+        <b>Dirección</b>
+        {SITE.business.address.street}<br />
+        C.P. {SITE.business.address.zip}, {SITE.business.address.city}, {SITE.business.address.state}
+      </div>
+      <div>
+        <b>Horario</b>
+        {SITE.business.openingHoursText.map((h) => <>{h}<br /></>)}
+      </div>
+      <div>
+        <b>Teléfono</b>
+        <a href={telLink}>{SITE.business.phoneDisplay}</a>
+      </div>
+    </div>
+  </div>
+</section>

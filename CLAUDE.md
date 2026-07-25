@@ -6,6 +6,7 @@ Este es un sitio Astro de la **vertical SALUD**, basado en un template estandari
 
 - **`src/config/site.config.ts`** — ÚNICO archivo de configuración. Datos del negocio médico (tipo de entidad, especialidades, geo, horarios), equipo médico (`medicalTeam`), redes, blog. Todo el sitio se alimenta de aquí. Cuando el usuario pida cambiar datos, edita este archivo.
 - **`medicalTeam` en el config** — Cada médico tiene un `id` que se usa en el frontmatter de los posts (`authorId`, `reviewedBy`). Para agregar un médico nuevo, se agrega aquí, no en las páginas.
+- **`src/data/servicios.ts`** — Texto largo de cada página de tratamiento, indexado por el `slug` que viene de `services` en el config. El nombre, el slug y los metas del servicio salen de `site.config.ts`; aquí va solo la redacción. Agregar un servicio = agregarlo en ambos.
 - **`src/content/blog/`** — Posts en Markdown con validación Zod estricta (`src/content.config.ts`).
 - **`src/components/schema/`** — JSON-LD médico (MedicalClinic/Physician, MedicalWebPage, FAQ, Breadcrumb). Reutilizar, no escribir JSON-LD inline.
 - **`src/components/MedicalReviewBlock.astro`** — Bloque visible "Revisado médicamente por...". Se renderiza solo desde el frontmatter.

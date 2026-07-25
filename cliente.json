@@ -1,8 +1,8 @@
 {
-  "nombre": "NOMBRE_DEL_CLIENTE",
+  "nombre": "Santos Consultorio Dental",
   "vertical": "salud",
-  "dominio": "ejemplo.com",
+  "dominio": "santosconsultoriodental.com",
   "estatus": "en-desarrollo",
-  "inicio": "2026-01-01",
+  "inicio": "2026-07-25",
   "tipo": "sitio-astro"
 }

@@ -1,0 +1,141 @@
+---
+/**
+ * Página por tratamiento. Es lo que más SEO local aporta: cada una tiene su
+ * propio MedicalProcedure, su FAQ y su bloque de revisión médica visible.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BotonWA from '../../components/BotonWA.astro';
+import Faq from '../../components/Faq.astro';
+import CierreCTA from '../../components/CierreCTA.astro';
+import MedicalProcedureSchema from '../../components/schema/MedicalProcedureSchema.astro';
+import BreadcrumbSchema from '../../components/schema/BreadcrumbSchema.astro';
+import MedicalReviewBlock from '../../components/MedicalReviewBlock.astro';
+import { SITE } from '../../config/site.config';
+import { SERVICIOS } from '../../data/servicios';
+
+export function getStaticPaths() {
+  return SITE.services.map((s) => ({ params: { slug: s.slug }, props: { servicio: s } }));
+}
+
+const { servicio } = Astro.props;
+const d = SERVICIOS[servicio.slug];
+if (!d) throw new Error(`Falta el contenido de /servicios/${servicio.slug} en src/data/servicios.ts`);
+
+const ruta = `/servicios/${servicio.slug}`;
+const otros = SITE.services.filter((s) => s.slug !== servicio.slug).slice(0, 3);
+const b = SITE.business;
+---
+<BaseLayout title={servicio.metaTitle} description={servicio.metaDescription}>
+  <MedicalProcedureSchema
+    name={servicio.name}
+    description={servicio.metaDescription}
+    url={ruta}
+    howPerformed={d.comoSeHace}
+    preparation={d.preparacion}
+    followup={d.despues}
+    reviewedById={d.revisadoPor}
+    reviewDate={d.revisadoEl}
+  />
+  <BreadcrumbSchema items={[{ name: 'Servicios', url: '/servicios' }, { name: servicio.name, url: ruta }]} />
+
+  <section class="cabecera">
+    <div class="contenedor">
+      <nav class="migas" aria-label="Migas de pan">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/servicios">Servicios</a></li>
+          <li><span aria-current="page">{servicio.name}</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Tratamiento · {b.zone}</p>
+      <h1 class="rev con-aureola">{servicio.name} en <span class="aureola">Tuxtla</span> Gutiérrez</h1>
+      <p class="entrada">{d.entrada}</p>
+      <div class="hero__cta" style="margin-top:2em;">
+        <BotonWA mensaje={d.mensajeWA} grande>Agendar por WhatsApp</BotonWA>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--compacta">
+    <div class="contenedor">
+      <MedicalReviewBlock reviewedById={d.revisadoPor} reviewDate={new Date(d.revisadoEl)} />
+
+      <div class="detalle__grid">
+        <div class="prosa rev">
+          <h2>Cuándo conviene este tratamiento</h2>
+          <ul>
+            {d.cuando.map((c) => <li>{c}</li>)}
+          </ul>
+
+          {d.secciones.map((s) => (
+            <>
+              <h2>{s.titulo}</h2>
+              {s.parrafos.map((p) => <p>{p}</p>)}
+            </>
+          ))}
+
+          <h2>Cómo se hace</h2>
+          <p>{d.comoSeHace}</p>
+          <h3>Antes de la cita</h3>
+          <p>{d.preparacion}</p>
+          <h3>Después de la cita</h3>
+          <p>{d.despues}</p>
+        </div>
+
+        <aside class="detalle__lateral rev" data-d="1">
+          <div class="tarjeta-nota" style="margin:0;">
+            <strong>Qué incluye la cita</strong>
+            <ul style="margin:.9em 0 0;padding-left:1.2em;">
+              {d.incluye.map((i) => <li>{i}</li>)}
+            </ul>
+          </div>
+          <div class="tarjeta-nota" style="margin:0;">
+            <strong>Consultorio</strong>
+            <p style="margin:.7em 0 0;">
+              {b.address.street}<br />
+              C.P. {b.address.zip}, {b.address.city}<br />
+              {b.openingHoursText[0]}<br />
+              {b.openingHoursText[1]}
+            </p>
+          </div>
+          <BotonWA mensaje={d.mensajeWA}>Preguntar por WhatsApp</BotonWA>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion--hueso">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Preguntas frecuentes</p>
+        <h2 class="rev">Sobre {servicio.name.toLowerCase()}</h2>
+      </div>
+      <Faq faqs={d.faqs} id={`faq-${servicio.slug}`} />
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Otros tratamientos</p>
+        <h2 class="rev">También atendemos</h2>
+      </div>
+      <div class="servicios" style="margin-top:2.6em;">
+        {otros.map((s, i) => (
+          <article class="servicio rev" data-d={String(i)}>
+            <h3><a href={`/servicios/${s.slug}`}>{s.name}</a></h3>
+            <p>{s.short}</p>
+            <a class="servicio__cta servicio__cta--azul" href={`/servicios/${s.slug}`}>Ver más →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CierreCTA
+    titulo={`¿Necesitas ${servicio.name.toLowerCase()}?`}
+    texto="Escríbenos por WhatsApp: te respondemos el mismo día, te damos tu horario y sabes el costo antes de venir."
+    mensaje={d.mensajeWA}
+    cta="Agendar por WhatsApp"
+  />
+</BaseLayout>

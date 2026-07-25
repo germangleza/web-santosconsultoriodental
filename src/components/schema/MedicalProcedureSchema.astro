@@ -1,0 +1,63 @@
+---
+/**
+ * JSON-LD de MedicalProcedure para las páginas de tratamiento, envuelto en
+ * MedicalWebPage con lastReviewed. Es lo que le dice a Google que la página
+ * describe un procedimiento clínico y quién responde por ella.
+ */
+import { SITE, getTeamMember, urlCanonica } from '../../config/site.config';
+
+interface Props {
+  name: string;
+  description: string;
+  url: string;
+  howPerformed?: string;
+  preparation?: string;
+  followup?: string;
+  /** id en medicalTeam del profesional que revisó el contenido */
+  reviewedById?: string;
+  reviewDate?: string;
+}
+const { name, description, url, howPerformed, preparation, followup, reviewedById, reviewDate } = Astro.props;
+
+const revisor = reviewedById ? getTeamMember(reviewedById) : undefined;
+const canonica = urlCanonica(url);
+
+const procedimiento: Record<string, unknown> = {
+  '@type': 'MedicalProcedure',
+  '@id': `${canonica}#procedimiento`,
+  name,
+  description,
+  url: canonica,
+  procedureType: 'https://schema.org/NoninvasiveProcedure',
+  bodyLocation: 'Boca',
+  provider: { '@id': `${SITE.url}/#consultorio` },
+};
+if (howPerformed) procedimiento.howPerformed = howPerformed;
+if (preparation) procedimiento.preparation = preparation;
+if (followup) procedimiento.followup = followup;
+
+const pagina: Record<string, unknown> = {
+  '@type': 'MedicalWebPage',
+  '@id': `${canonica}#pagina`,
+  url: canonica,
+  name,
+  description,
+  inLanguage: SITE.locale.replace('_', '-'),
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@id': `${canonica}#procedimiento` },
+  mainContentOfPage: { '@type': 'WebPageElement', cssSelector: '.prosa' },
+};
+if (revisor) {
+  pagina.reviewedBy = {
+    '@type': 'Person',
+    '@id': `${SITE.url}/#${revisor.id}`,
+    name: revisor.name.replace(/^Dra?\.\s*/, ''),
+    jobTitle: revisor.title.split('·')[0].trim(),
+    identifier: revisor.license,
+  };
+  if (reviewDate) pagina.lastReviewed = reviewDate;
+}
+
+const schema = { '@context': 'https://schema.org', '@graph': [pagina, procedimiento] };
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

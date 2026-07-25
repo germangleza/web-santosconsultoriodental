@@ -1,0 +1,159 @@
+---
+/**
+ * Aviso de privacidad (LFPDPPP).
+ *
+ * ⚠️ Redactado a partir de los datos de site.config.ts y de la operación real
+ * descrita por el consultorio. ANTES DE PUBLICAR debe validarlo el cliente
+ * (y de preferencia su abogado): el domicilio, el correo del responsable y
+ * las finalidades tienen que corresponder a lo que efectivamente se hace.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BreadcrumbSchema from '../components/schema/BreadcrumbSchema.astro';
+import { SITE, telLink } from '../config/site.config';
+
+const b = SITE.business;
+const dra = SITE.medicalTeam[0];
+const actualizado = '25 de julio de 2026';
+---
+<BaseLayout
+  title="Aviso de privacidad"
+  description={`Aviso de privacidad de ${SITE.name}: qué datos personales tratamos, para qué los usamos y cómo ejercer tus derechos ARCO.`}
+>
+  <BreadcrumbSchema items={[{ name: 'Aviso de privacidad', url: '/aviso-de-privacidad' }]} />
+
+  <section class="cabecera">
+    <div class="contenedor">
+      <nav class="migas" aria-label="Migas de pan">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li><span aria-current="page">Aviso de privacidad</span></li>
+        </ol>
+      </nav>
+      <h1>Aviso de privacidad</h1>
+      <p class="entrada">Última actualización: {actualizado}.</p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--compacta">
+    <div class="contenedor">
+      <div class="prosa">
+        <h2>1. Responsable del tratamiento de tus datos</h2>
+        <p>
+          <strong>{SITE.name}</strong>, con domicilio en {b.address.street}, C.P. {b.address.zip},
+          {' '}{b.address.city}, {b.address.state}, es responsable del tratamiento de tus datos personales conforme a la
+          Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), su Reglamento y
+          demás normativa aplicable.
+        </p>
+        <p>
+          Responsable sanitario: {dra.name}, Cirujana Dentista, {dra.license}. Aviso de Funcionamiento
+          COFEPRIS {b.cofepris}.
+        </p>
+
+        <h2>2. Qué datos personales recabamos</h2>
+        <p>Según cómo te pongas en contacto con nosotros, podemos recabar:</p>
+        <ul>
+          <li><strong>Datos de identificación y contacto:</strong> nombre, teléfono, correo electrónico y, en su caso, nombre del padre, madre o tutor cuando el paciente es menor de edad.</li>
+          <li><strong>Datos de facturación:</strong> RFC, razón social y domicilio fiscal, únicamente si solicitas comprobante fiscal.</li>
+          <li><strong>Datos personales sensibles:</strong> historia clínica, antecedentes médicos, alergias, medicamentos que tomas, diagnósticos, radiografías, fotografías clínicas y tratamientos realizados.</li>
+        </ul>
+        <p>
+          Los datos de salud son <strong>datos personales sensibles</strong>. Su tratamiento requiere tu consentimiento
+          expreso, que se recaba por escrito en el consentimiento informado que firmas en el consultorio antes de
+          iniciar cualquier tratamiento.
+        </p>
+
+        <h2>3. Para qué usamos tus datos</h2>
+        <p>Finalidades necesarias para la relación entre tú y el consultorio:</p>
+        <ul>
+          <li>Agendar, confirmar y reprogramar tus citas.</li>
+          <li>Elaborar y conservar tu expediente clínico, integrarlo y actualizarlo.</li>
+          <li>Realizar el diagnóstico, el plan de tratamiento y la atención odontológica.</li>
+          <li>Darte seguimiento posterior al tratamiento y recordarte revisiones.</li>
+          <li>Emitir presupuestos, cobrar y, en su caso, facturar.</li>
+          <li>Cumplir obligaciones legales en materia sanitaria, fiscal y de protección de datos.</li>
+        </ul>
+        <p>Finalidades adicionales, que <strong>no</strong> son necesarias y que puedes rechazar sin afectar tu atención:</p>
+        <ul>
+          <li>Enviarte recordatorios de higiene, promociones o información del consultorio.</li>
+          <li>Usar fotografías clínicas con fines de difusión, únicamente si otorgas autorización expresa y por separado para ello.</li>
+        </ul>
+        <p>
+          Puedes manifestar tu negativa a las finalidades adicionales en el momento en que se te soliciten, o escribiendo
+          a los datos de contacto de la sección 7.
+        </p>
+
+        <h2>4. Contacto por WhatsApp</h2>
+        <p>
+          Si nos escribes por WhatsApp, la conversación se procesa en la plataforma de un tercero (WhatsApp/Meta),
+          conforme a las políticas de ese servicio, sobre las cuales este consultorio no tiene control. Te pedimos
+          <strong> no enviar por ese medio información clínica sensible</strong> más allá de lo necesario para agendar tu
+          cita: lo demás se trata en el consultorio.
+        </p>
+
+        <h2>5. Transferencias de datos</h2>
+        <p>
+          No vendemos ni comercializamos tus datos personales. Solo se comparten cuando resulta indispensable, con:
+        </p>
+        <ul>
+          <li>Laboratorios dentales y especialistas a quienes se te derive, exclusivamente para tu tratamiento.</li>
+          <li>Autoridades sanitarias, fiscales o judiciales cuando exista requerimiento fundado y motivado.</li>
+        </ul>
+        <p>
+          Estas transferencias están previstas en el artículo 37 de la LFPDPPP y no requieren tu consentimiento
+          adicional. Cualquier otra transferencia se te solicitará expresamente.
+        </p>
+
+        <h2>6. Conservación de tu expediente</h2>
+        <p>
+          El expediente clínico se conserva por el plazo que fija la normatividad sanitaria aplicable, contado a partir
+          de la fecha del último acto médico. Concluido ese plazo, se elimina mediante procedimientos que impiden su
+          recuperación.
+        </p>
+
+        <h2>7. Cómo ejercer tus derechos ARCO</h2>
+        <p>
+          Tienes derecho a <strong>acceder</strong> a tus datos, <strong>rectificarlos</strong> si son inexactos,
+          <strong> cancelarlos</strong> cuando consideres que no se requieren y <strong>oponerte</strong> a su uso para
+          fines específicos. También puedes revocar el consentimiento que nos hayas otorgado.
+        </p>
+        <p>Para ejercerlos, envía tu solicitud a:</p>
+        <ul>
+          <li>Correo: <a href={`mailto:${b.email}`}>{b.email}</a></li>
+          <li>Teléfono: <a href={telLink}>{b.phoneDisplay}</a></li>
+          <li>En persona: {b.address.street}, {b.address.city}, en horario de atención.</li>
+        </ul>
+        <p>La solicitud debe incluir:</p>
+        <ul>
+          <li>Tu nombre y un medio para comunicarte la respuesta.</li>
+          <li>Copia de una identificación oficial que acredite tu identidad (o la representación legal, en su caso).</li>
+          <li>La descripción clara de los datos sobre los que buscas ejercer el derecho y qué derecho ejerces.</li>
+        </ul>
+        <p>
+          Responderemos en un plazo máximo de 20 días hábiles. La cancelación de datos del expediente clínico puede
+          estar limitada por las obligaciones de conservación señaladas en la sección 6; en ese caso te explicaremos el
+          motivo.
+        </p>
+
+        <h2>8. Cookies y datos de navegación</h2>
+        <p>
+          Este sitio es estático y <strong>no instala cookies de seguimiento ni de publicidad</strong>. Las fuentes
+          tipográficas se sirven desde Google Fonts y el mapa de la página de inicio se muestra mediante un contenido
+          embebido de Google Maps; ambos servicios pueden registrar tu dirección IP conforme a sus propias políticas de
+          privacidad. Puedes bloquear ese contenido desde la configuración de tu navegador.
+        </p>
+
+        <h2>9. Cambios a este aviso</h2>
+        <p>
+          Cualquier modificación a este aviso de privacidad se publicará en esta misma página, actualizando la fecha del
+          encabezado. Te sugerimos revisarla periódicamente.
+        </p>
+
+        <h2>10. Autoridad</h2>
+        <p>
+          Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir ante la
+          autoridad garante en materia de protección de datos personales en posesión de particulares.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

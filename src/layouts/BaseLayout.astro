@@ -1,9 +1,15 @@
 ---
-/** Layout base: HTML semántico + SEO + schemas globales. Todas las páginas lo usan. */
+/**
+ * Layout base: header pegajoso, footer legal, botón flotante de WhatsApp
+ * y los tres comportamientos de la landing original (aureola, revelados,
+ * acordeón FAQ). Todas las páginas lo usan.
+ */
 import SEO from '../components/SEO.astro';
 import OrganizationSchema from '../components/schema/OrganizationSchema.astro';
 import WebSiteSchema from '../components/schema/WebSiteSchema.astro';
-import { SITE } from '../config/site.config';
+import IconoWA from '../components/IconoWA.astro';
+import BotonWA from '../components/BotonWA.astro';
+import { SITE, waLink, telLink, rutaLimpia } from '../config/site.config';
 import '../styles/global.css';
 
 interface Props {
@@ -17,6 +23,10 @@ interface Props {
   author?: string;
 }
 const props = Astro.props;
+const ruta = rutaLimpia(Astro.url.pathname);
+const activa = (href: string) => (ruta === href || ruta.startsWith(href + '/') ? 'page' : undefined);
+const anio = new Date().getFullYear();
+const dra = SITE.medicalTeam[0];
 ---
 <!doctype html>
 <html lang={SITE.lang}>
@@ -24,34 +34,191 @@ const props = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="geo.region" content="MX-CHP" />
+    <meta name="geo.placename" content={SITE.business.address.city} />
+    <meta name="geo.position" content={`${SITE.business.geo.lat};${SITE.business.geo.lng}`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:SOFT,WONK,opsz,wght@0..100,0..1,9..144,400..700&family=Karla:wght@400;500;700&family=Montserrat:wght@600&display=swap"
+      rel="stylesheet"
+    />
+
     <SEO {...props} />
     <OrganizationSchema />
     <WebSiteSchema />
     {SITE.analytics.plausibleDomain && (
-      <script defer data-domain={SITE.analytics.plausibleDomain} src="https://plausible.io/js/script.js"></script>
+      <script is:inline defer data-domain={SITE.analytics.plausibleDomain} src="https://plausible.io/js/script.js"></script>
     )}
   </head>
   <body>
-    <header class="site-header">
-      <nav aria-label="Principal">
-        <a href="/" class="brand">{SITE.name}</a>
-        <ul>
-          <li><a href="/equipo">Equipo</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/#contacto">Contacto</a></li>
-        </ul>
-      </nav>
+    <a class="salta-al-contenido" href="#inicio">Saltar al contenido</a>
+
+    <header class="header" id="header">
+      <div class="contenedor header__fila">
+        <a href="/" class="header__logo" aria-label={`${SITE.name} — inicio`}>
+          <span class="marca" role="img" aria-label={SITE.name}></span>
+        </a>
+        <nav class="header__nav" aria-label="Principal">
+          <ul>
+            <li><a href="/servicios" aria-current={activa('/servicios')}>Servicios</a></li>
+            <li><a href="/equipo" aria-current={activa('/equipo')}>La doctora</a></li>
+            <li><a href="/blog" aria-current={activa('/blog')}>Blog</a></li>
+            <li><a href="/#ubicacion">Ubicación</a></li>
+          </ul>
+        </nav>
+        <div class="header__acciones">
+          <a href={telLink} class="header__tel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.33 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            {SITE.business.phoneDisplay}
+          </a>
+          <BotonWA mensaje={`Hola, quiero agendar una cita en ${SITE.name}.`} icono={17}>Agendar cita</BotonWA>
+        </div>
+      </div>
     </header>
 
-    <main>
+    <main id="inicio">
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <p>© {new Date().getFullYear()} {SITE.business.legalName || SITE.name}. Todos los derechos reservados.</p>
+    <footer class="footer">
+      <div class="contenedor">
+        <div class="footer__grid">
+          <div>
+            <div class="footer__logo">
+              <span class="marca" role="img" aria-label={SITE.name}></span>
+            </div>
+            <p style="max-width:38ch;">
+              Odontología integral para toda la familia en el oriente-norte de {SITE.business.address.city}, {SITE.business.address.state}.
+            </p>
+            <p style="font-size:.78rem;">
+              Responsable sanitario: {dra.name}, Cirujana Dentista.<br />
+              Cédula Profesional {dra.license.replace('Céd. Prof. ', '')} · Aviso COFEPRIS {SITE.business.cofepris}.
+            </p>
+          </div>
+          <div>
+            <h2>Servicios</h2>
+            <ul>
+              {SITE.services.map((s) => (
+                <li><a href={`/servicios/${s.slug}`}>{s.name}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Consultorio</h2>
+            <ul>
+              <li><a href="/equipo">La doctora</a></li>
+              <li><a href="/blog">Blog</a></li>
+              <li><a href="/#ubicacion">Ubicación y horarios</a></li>
+              <li><a href="/#faq">Preguntas frecuentes</a></li>
+              <li><a href={SITE.business.mapUrl} target="_blank" rel="noopener">Google Maps</a></li>
+              <li><a href={waLink('Hola, me gustaría agendar una cita.')} target="_blank" rel="noopener">WhatsApp</a></li>
+              <li><a href="/aviso-de-privacidad">Aviso de privacidad</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          <span>© {anio} {SITE.name}. {SITE.business.address.city}, {SITE.business.address.state}.</span>
+          <span>La información de este sitio es orientativa y no sustituye una valoración clínica.</span>
+          <span>Diseñado por <a href="https://magueystudio.mx" target="_blank" rel="noopener">Maguey Studio</a></span>
+        </div>
+      </div>
     </footer>
+
+    <a
+      class="flotante"
+      id="flotante"
+      href={waLink('Hola, quiero agendar una cita.')}
+      target="_blank"
+      rel="noopener"
+      aria-label="Agendar cita por WhatsApp"
+    >
+      <IconoWA size={26} />
+      <span>Agendar cita</span>
+    </a>
+
+    <script>
+      (function () {
+        'use strict';
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* ---- Aureola: inyecta el SVG de la firma ---- */
+        document.querySelectorAll('.aureola').forEach(function (el) {
+          var ns = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('viewBox', '0 0 200 40');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('aria-hidden', 'true');
+          var e = document.createElementNS(ns, 'ellipse');
+          e.setAttribute('cx', '100'); e.setAttribute('cy', '20');
+          e.setAttribute('rx', '94');  e.setAttribute('ry', '13');
+          e.setAttribute('pathLength', '100');
+          svg.appendChild(e);
+          el.appendChild(svg);
+        });
+
+        /* ---- Revelados en scroll ---- */
+        var revs = document.querySelectorAll('.rev');
+        if (reduce || !('IntersectionObserver' in window)) {
+          revs.forEach(function (n) { n.classList.add('visible'); });
+        } else {
+          var io = new IntersectionObserver(function (entradas) {
+            entradas.forEach(function (en) {
+              if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+          revs.forEach(function (n) { io.observe(n); });
+        }
+
+        /* ---- Header pegado + WhatsApp flotante ---- */
+        var header = document.getElementById('header');
+        var flot = document.getElementById('flotante');
+        var tick = false;
+        function alScroll() {
+          var y = window.scrollY || window.pageYOffset;
+          if (header) header.classList.toggle('pegado', y > 12);
+          if (flot) flot.classList.toggle('activo', y > 420);
+          tick = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!tick) { window.requestAnimationFrame(alScroll); tick = true; }
+        }, { passive: true });
+        alScroll();
+
+        /* ---- FAQ acordeón ---- */
+        function panelDe(btn: Element) {
+          var id = btn.getAttribute('aria-controls');
+          return id ? document.getElementById(id) : null;
+        }
+        var botones = document.querySelectorAll('.faq__btn');
+        botones.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var panel = panelDe(btn);
+            if (!panel) return;
+            var abierto = btn.getAttribute('aria-expanded') === 'true';
+            botones.forEach(function (otro) {
+              if (otro !== btn && otro.getAttribute('aria-expanded') === 'true') {
+                otro.setAttribute('aria-expanded', 'false');
+                var otroPanel = panelDe(otro);
+                if (otroPanel) otroPanel.style.maxHeight = '';
+              }
+            });
+            btn.setAttribute('aria-expanded', abierto ? 'false' : 'true');
+            panel.style.maxHeight = abierto ? '' : panel.scrollHeight + 'px';
+          });
+        });
+        window.addEventListener('resize', function () {
+          document.querySelectorAll('.faq__btn[aria-expanded="true"]').forEach(function (b) {
+            var p = panelDe(b);
+            if (p) p.style.maxHeight = p.scrollHeight + 'px';
+          });
+        }, { passive: true });
+      })();
+    </script>
   </body>
 </html>

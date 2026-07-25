@@ -1,56 +1,318 @@
 ---
+/** Home — misma estructura y diseño que la landing original de magueystudio.mx/santos. */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FAQSchema from '../components/schema/FAQSchema.astro';
-import { SITE } from '../config/site.config';
+import BotonWA from '../components/BotonWA.astro';
+import Faq from '../components/Faq.astro';
+import CierreCTA from '../components/CierreCTA.astro';
+import { SITE, waLink, telLink } from '../config/site.config';
 
-// FAQs de pacientes: edítalas por proyecto. Rankean en Google y alimentan a los LLMs (GEO).
-const faqs = [
-  { question: '¿Aceptan pacientes nuevos?', answer: SITE.business.acceptingNewPatients ? 'Sí, aceptamos pacientes nuevos. Agenda tu cita por teléfono o correo.' : 'Por el momento no aceptamos pacientes nuevos.' },
-  { question: '¿Dónde están ubicados?', answer: `Estamos en ${SITE.business.address.street}, ${SITE.business.address.city}.` },
-  { question: '¿Cuáles son sus horarios?', answer: 'Lunes a viernes de 9:00 a 19:00 y sábados de 9:00 a 14:00.' },
+const b = SITE.business;
+const dra = SITE.medicalTeam[0];
+const cedula = dra.license.replace('Céd. Prof. ', '');
+
+const iconos: Record<string, string> = {
+  'limpieza-dental':
+    '<path d="M12 22s-1.5-3-1.5-6.5c0-1-1-1-1.5 0C8.5 18 8 22 6 22c-2.5 0-3.5-4-3.5-9C2.5 7 5.5 4 8 4c1.5 0 2.5 1 4 1s2.5-1 4-1c2.5 0 5.5 3 5.5 9 0 5-1 9-3.5 9-2 0-2.5-4-3-6.5-.5-1-1.5-1-1.5 0C13.5 19 12 22 12 22z"/>',
+  'aclaramiento-dental':
+    '<path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="4"/>',
+  'resinas-esteticas': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  'eliminacion-de-caries':
+    '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/>',
+  odontopediatria:
+    '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/><path d="M9 9h.01M15 9h.01"/>',
+  'valoracion-y-presupuesto':
+    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/>',
+};
+
+const testimonios = [
+  {
+    iniciales: 'AM',
+    nombre: 'Andrea M.',
+    detalle: 'Col. Las Palmas · Odontopediatría',
+    texto:
+      '“Llevé a mi hija de 6 años que le tenía pánico al dentista. La Dra. Cassandra se sentó a platicar con ella antes de tocarla. Salió pidiendo regresar.”',
+  },
+  {
+    iniciales: 'JR',
+    nombre: 'Jorge R.',
+    detalle: 'Fracc. El Bosque · Limpieza dental',
+    texto:
+      '“Fui por una limpieza y me dijeron que solo necesitaba eso. En otro lado me habían querido vender cuatro resinas. Ahí me ganaron de cliente.”',
+  },
+  {
+    iniciales: 'FL',
+    nombre: 'Fernanda L.',
+    detalle: 'Col. Terán · Aclaramiento',
+    texto:
+      '“El aclaramiento me quedó justo como quería y sin sensibilidad. Todo el proceso me lo explicaron paso a paso.”',
+  },
 ];
+
+const faqs = [
+  {
+    question: '¿Cuánto cuesta la primera consulta en Santos Consultorio Dental?',
+    answer:
+      'La valoración incluye revisión completa, diagnóstico y presupuesto detallado por escrito. Escríbenos por WhatsApp y te confirmamos el costo vigente el mismo día, sin compromiso de agendar.',
+  },
+  {
+    question: '¿Duele la limpieza dental?',
+    answer:
+      'No. Si hay sensibilidad es porque ya existe inflamación en las encías o mucho sarro acumulado, y en ese caso se usa anestesia tópica. Entre más seguido se realice, más rápida y cómoda resulta.',
+  },
+  {
+    question: '¿Desde qué edad atienden niños?',
+    answer:
+      'Desde los 3 años, cuando ya salió la dentadura completa de leche. La recomendación es la primera visita al año de edad, aunque sea solo para revisión preventiva.',
+  },
+  {
+    question: '¿El aclaramiento dental daña el esmalte?',
+    answer:
+      'No, cuando se hace con protocolo profesional y supervisión. El riesgo está en los kits de internet y en tratamientos sin valoración previa. En Santos Consultorio Dental primero se revisa que no haya caries ni encías inflamadas antes de aclarar.',
+  },
+];
+
+const mapa = `https://www.google.com/maps?q=${encodeURIComponent(
+  `${b.address.street}, ${b.address.zip} ${b.address.city}, ${b.address.state}`,
+)}&hl=es&output=embed`;
 ---
-<BaseLayout>
-  <FAQSchema faqs={faqs} />
-
+<BaseLayout description="Odontología integral para adultos y niños en el oriente-norte de Tuxtla. Diagnóstico claro, precio claro. Agenda por WhatsApp.">
+  <!-- ══════════ HERO ══════════ -->
   <section class="hero">
-    <h1>{SITE.name}</h1>
-    <p>{SITE.description}</p>
-    <p><a class="cta" href={`tel:${SITE.business.phone.replace(/\s/g, '')}`}>Agendar cita: {SITE.business.phone}</a></p>
+    <div class="contenedor hero__grid">
+      <div class="rev">
+        <p class="eyebrow">{b.address.city} · Oriente-Norte</p>
+        <h1 class="con-aureola">Tu dentista de <span class="aureola">confianza</span> en el oriente-norte de Tuxtla</h1>
+        <p class="hero__sub">
+          Odontología integral para adultos y niños. Diagnóstico claro, precio claro y trato humano — desde tu primera cita.
+        </p>
+        <div class="hero__cta">
+          <BotonWA mensaje={`Hola, quiero agendar mi cita en ${SITE.name}.`} grande>
+            Agendar mi cita por WhatsApp
+          </BotonWA>
+        </div>
+      </div>
+      <div class="hero__marca rev" data-d="2">
+        <img
+          src="/consultorio-santos.png"
+          alt={`${dra.name} atendiendo a un paciente en ${SITE.name}, ${b.address.city}`}
+          width="1200"
+          height="900"
+        />
+      </div>
+    </div>
   </section>
 
-  <section aria-labelledby="ubicacion-title">
-    <h2 id="ubicacion-title">Ubicación y horarios</h2>
-    <address>
-      {SITE.business.address.street}<br />
-      {SITE.business.address.city}, {SITE.business.address.state} {SITE.business.address.zip}
-    </address>
-    <ul>
-      {SITE.business.openingHours.map((h) => <li>{h.replace('Mo-Fr', 'Lun-Vie').replace('Sa', 'Sáb')}</li>)}
-    </ul>
+  <!-- ══════════ BARRA DE CONFIANZA ══════════ -->
+  <section class="confianza" aria-label="Credenciales y respaldo">
+    <div class="contenedor">
+      <div class="confianza__grid">
+        <div class="confianza__item rev">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div><b>Cédula profesional</b><span>{cedula} · {dra.licenseIssuer}</span></div>
+        </div>
+        <div class="confianza__item rev" data-d="1">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+          <div><b>Aviso COFEPRIS</b><span>{b.cofepris}</span></div>
+        </div>
+        <div class="confianza__item rev" data-d="2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <div><b>+8 años</b><span>de práctica clínica</span></div>
+        </div>
+        <div class="confianza__item rev" data-d="3">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div><b>{b.address.city}</b><span>Oriente norte</span></div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section id="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Preguntas frecuentes</h2>
-    {faqs.map((f) => (
-      <details>
-        <summary>{f.question}</summary>
-        <p>{f.answer}</p>
-      </details>
-    ))}
+  <!-- ══════════ SOLUCIÓN ══════════ -->
+  <section class="seccion solucion" id="servicios">
+    <div class="contenedor">
+      <div class="medida solucion__intro">
+        <p class="eyebrow rev">Cómo trabajamos</p>
+        <h2 class="rev con-aureola">Aquí primero te <span class="sin-corte"><span class="aureola">explicamos</span>.</span> Luego decides tú.</h2>
+        <p class="rev" data-d="1">
+          Tu primera cita es una revisión completa. La Dra. Cassandra revisa tu boca, te dice qué encontró, qué es
+          urgente, qué puede esperar y cuánto cuesta.
+        </p>
+        <p class="rev" data-d="1"><strong>Sin tecnicismos. Sin presión. Sin cobros sorpresa.</strong></p>
+      </div>
+
+      <div class="servicios">
+        {SITE.services.map((s, i) => (
+          <article class="servicio rev" data-d={String(i % 3)}>
+            <div class="servicio__icono">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={iconos[s.slug]} />
+            </div>
+            <h3><a href={`/servicios/${s.slug}`}>{s.name}</a></h3>
+            <p>{s.short}</p>
+            <a class="servicio__cta servicio__cta--azul" href={`/servicios/${s.slug}`}>Ver más →</a>
+          </article>
+        ))}
+      </div>
+    </div>
   </section>
 
-  <section id="contacto" aria-labelledby="contacto-title">
-    <h2 id="contacto-title">Contacto</h2>
-    <p>
-      <a href={`mailto:${SITE.business.email}`}>{SITE.business.email}</a> ·
-      <a href={`tel:${SITE.business.phone.replace(/\s/g, '')}`}>{SITE.business.phone}</a>
-    </p>
+  <!-- ══════════ DIFERENCIADORES ══════════ -->
+  <section class="seccion seccion--hueso">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Por qué aquí</p>
+        <h2 class="rev">Tres razones concretas, no promesas</h2>
+      </div>
+      <div class="difs">
+        <article class="dif rev">
+          <div class="dif__icono">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+          </div>
+          <h3>Diagnóstico honesto, presupuesto por escrito</h3>
+          <p>Te decimos qué necesitas y qué no, con el costo total antes de empezar. Si algo puede esperar, te lo decimos.</p>
+        </article>
+        <article class="dif rev" data-d="1">
+          <div class="dif__icono">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Odontóloga titulada y consultorio regulado</h3>
+          <p>{dra.name}. Aviso de Funcionamiento COFEPRIS vigente, verificable tú mismo.</p>
+          <span class="dato">Cédula {cedula} · {dra.licenseIssuer}<br />COFEPRIS {b.cofepris}</span>
+        </article>
+        <article class="dif rev" data-d="2">
+          <div class="dif__icono">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 11h5M19.5 8.5v5"/></svg>
+          </div>
+          <h3>Sabemos atender niños (de verdad)</h3>
+          <p>Sin apuro. Le explicamos al niño lo que va a pasar antes de hacerlo, y los papás pueden estar presentes.</p>
+        </article>
+      </div>
+    </div>
   </section>
+
+  <!-- ══════════ DOCTORA ══════════ -->
+  <section class="seccion seccion--pizarra dra">
+    <div class="contenedor dra__grid">
+      <div class="dra__foto rev">
+        <img src={dra.photo} alt={`${dra.name}, odontóloga en ${b.address.city}`} width="880" height="1100" />
+      </div>
+      <div class="rev" data-d="1">
+        <p class="eyebrow eyebrow--claro">Quién te va a atender</p>
+        <p class="dra__nombre">{dra.name}</p>
+        <p class="dra__rol">{dra.title}</p>
+
+        <ul class="dra__credenciales">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 10-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span><b>Cirujana Dentista</b> — {dra.university}</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><b>Cédula Profesional {cedula}</b> · {dra.licenseIssuer}</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+            <span><b>Aviso de Funcionamiento COFEPRIS {b.cofepris}</b></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PRUEBA SOCIAL ══════════ -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Pacientes</p>
+        <h2 class="rev con-aureola"><span class="aureola">Familias</span> de Tuxtla que ya nos eligieron</h2>
+      </div>
+
+      <div class="testimonios">
+        {testimonios.map((t, i) => (
+          <figure class="testi rev" data-d={String(i)}>
+            <div class="testi__estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+            <blockquote>{t.texto}</blockquote>
+            <figcaption>
+              <div class="testi__inicial" aria-hidden="true">{t.iniciales}</div>
+              <div class="testi__quien"><b>{t.nombre}</b><span>{t.detalle}</span></div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ UBICACIÓN ══════════ -->
+  <section class="seccion seccion--hueso" id="ubicacion">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Cómo llegar</p>
+        <h2 class="rev con-aureola">Estamos en el <span class="aureola">oriente de Tuxtla</span></h2>
+      </div>
+
+      <div class="ubicacion__grid">
+        <div class="ubicacion__datos">
+          <div class="ubicacion__bloque rev">
+            <div class="ubicacion__icono" aria-hidden="true">📍</div>
+            <div class="ubicacion__texto">
+              <strong>Dirección</strong>
+              <p>{b.address.street}<br />C.P. {b.address.zip}, {b.address.city}, {b.address.state}</p>
+            </div>
+          </div>
+
+          <div class="ubicacion__bloque rev" data-d="1">
+            <div class="ubicacion__icono" aria-hidden="true">🕘</div>
+            <div class="ubicacion__texto">
+              <strong>Horario</strong>
+              <p>{b.openingHoursText.map((h) => <>{h}<br /></>)}</p>
+            </div>
+          </div>
+
+          <div class="ubicacion__bloque rev" data-d="2">
+            <div class="ubicacion__icono" aria-hidden="true">📞</div>
+            <div class="ubicacion__texto">
+              <strong>Teléfono</strong>
+              <a href={telLink}>{b.phoneDisplay}</a>
+            </div>
+          </div>
+
+          <div class="ubicacion__bloque rev" data-d="3">
+            <div class="ubicacion__icono" aria-hidden="true">💬</div>
+            <div class="ubicacion__texto">
+              <strong>WhatsApp</strong>
+              <a href={waLink('Hola, me gustaría agendar una cita')} target="_blank" rel="noopener">Escríbenos para agendar</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="ubicacion__mapa rev" data-d="1">
+          <iframe
+            src={mapa}
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title={`Ubicación de ${SITE.name}`}
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ FAQ ══════════ -->
+  <section class="seccion" id="faq">
+    <div class="contenedor">
+      <div class="medida">
+        <p class="eyebrow rev">Preguntas frecuentes</p>
+        <h2 class="rev">Lo que todos preguntan antes de agendar</h2>
+      </div>
+
+      <Faq faqs={faqs} />
+
+      <p class="faq__pie rev">
+        <a class="enlace-txt" href={waLink('Hola, tengo una duda antes de agendar.')} target="_blank" rel="noopener">
+          Tengo una duda antes de agendar →
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <CierreCTA />
 </BaseLayout>
-<style>
-  .cta {
-    display: inline-block; background: #0e7490; color: #fff;
-    padding: 0.7rem 1.4rem; border-radius: 8px; text-decoration: none; font-weight: 600;
-  }
-</style>

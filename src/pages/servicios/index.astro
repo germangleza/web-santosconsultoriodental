@@ -1,0 +1,55 @@
+---
+/** Índice de tratamientos. Enlaza a cada página de servicio (hub interno de SEO). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CierreCTA from '../../components/CierreCTA.astro';
+import BreadcrumbSchema from '../../components/schema/BreadcrumbSchema.astro';
+import { SITE } from '../../config/site.config';
+import { SERVICIOS } from '../../data/servicios';
+
+const b = SITE.business;
+---
+<BaseLayout
+  title="Tratamientos dentales en Tuxtla Gutiérrez"
+  description="Limpieza dental, aclaramiento, resinas estéticas, tratamiento de caries y odontopediatría en el oriente-norte de Tuxtla Gutiérrez. Presupuesto por escrito."
+>
+  <BreadcrumbSchema items={[{ name: 'Servicios', url: '/servicios' }]} />
+
+  <section class="cabecera">
+    <div class="contenedor">
+      <nav class="migas" aria-label="Migas de pan">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li><span aria-current="page">Servicios</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Tratamientos</p>
+      <h1 class="rev con-aureola">Lo que hacemos en el <span class="aureola">consultorio</span></h1>
+      <p class="entrada">
+        Odontología integral para adultos y niños en {b.address.city}. En cada tratamiento te explicamos qué encontramos,
+        qué es urgente y cuánto cuesta antes de empezar.
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion seccion--compacta">
+    <div class="contenedor">
+      <div class="servicios">
+        {SITE.services.map((s, i) => (
+          <article class="servicio rev" data-d={String(i % 3)}>
+            <h3><a href={`/servicios/${s.slug}`}>{s.name}</a></h3>
+            <p>{SERVICIOS[s.slug]?.entrada ?? s.short}</p>
+            <a class="servicio__cta servicio__cta--azul" href={`/servicios/${s.slug}`}>Ver el tratamiento →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CierreCTA
+    eyebrow="¿No sabes cuál necesitas?"
+    titulo="Empieza por una valoración"
+    texto="Revisión completa, diagnóstico explicado y presupuesto por escrito. Con eso decides qué hacer y cuándo."
+    mensaje="Hola, no sé qué tratamiento necesito. Quiero agendar una valoración."
+    cta="Agendar valoración"
+  />
+</BaseLayout>

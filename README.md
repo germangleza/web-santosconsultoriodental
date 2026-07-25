@@ -1,59 +1,77 @@
-# ⚕️ Astro Template — Salud (SEO + GEO + E-E-A-T listo)
+# ⚕️ Santos Consultorio Dental
 
-Template para clínicas, consultorios, dentistas y sitios médicos. Preconfigurado para los requisitos **YMYL** que Google exige a contenido de salud.
+Sitio de **Santos Consultorio Dental** (Tuxtla Gutiérrez, Chiapas) — Astro estático, con SEO/GEO y señales E-E-A-T para contenido médico (YMYL).
 
-## ¿Qué incluye además del SEO base?
+Migrado desde la landing que vivía en `germangleza/MagueyStudio` bajo `public/santos/`, conservando el mismo sistema de diseño (tokens, tipografías Fraunces/Karla/Montserrat y la "aureola" de la marca).
 
-| Feature | Por qué importa en salud |
+- **Dominio de producción:** https://santosconsultoriodental.com
+- **Deploy:** Vercel (`vercel.json` con `cleanUrls`)
+
+## Comandos
+
+```bash
+npm install
+npm run dev      # servidor local
+npm run build    # build a dist/ — SIEMPRE antes de commitear
+npm run preview  # previsualiza el build
+```
+
+## Estructura
+
+| Ruta | Qué es |
 |---|---|
-| **Schema médico** | MedicalClinic / Physician / Dentist con especialidades, geo, horarios y equipo |
-| **MedicalWebPage + reviewedBy** | Cada artículo lleva schema de revisión médica con credenciales |
-| **Bloque "Revisado médicamente por..."** | Señal E-E-A-T visible con foto, cédula profesional y fecha de revisión |
-| **Revisión médica OBLIGATORIA** | El build FALLA si un post no tiene `reviewedBy` + `reviewDate` |
-| **Fuentes citadas** | Sección de referencias autogenerada desde el frontmatter |
-| **Disclaimer médico** | Aviso automático al final de cada artículo |
-| **Página /equipo** | Perfiles con cédulas y schema Physician, generada desde el config |
-| **SEO local** | Geo + horarios + isAcceptingNewPatients (clave para "cerca de mí") |
-| **GEO** | llms.txt, FAQPage schema y robots.txt con crawlers de IA permitidos |
+| `src/config/site.config.ts` | **ÚNICO** archivo de configuración: datos del negocio, `medicalTeam`, servicios, horarios, redes |
+| `src/data/servicios.ts` | Texto largo de cada página de tratamiento (el nombre y el slug salen del config) |
+| `src/content/blog/` | Posts en Markdown con validación Zod estricta |
+| `src/components/schema/` | JSON-LD (Dentist, Person, MedicalProcedure, MedicalWebPage, FAQ, Breadcrumb) |
+| `src/styles/global.css` | Sistema de diseño completo, compartido por todas las páginas |
+| `src/layouts/BaseLayout.astro` | Header, footer, botón flotante de WhatsApp y los scripts de la landing |
 
-Más todo lo del template base: sitemap, RSS, Open Graph, canonical, breadcrumbs, CI.
+## Páginas
 
-## Setup (5 minutos)
+- `/` — home (misma estructura que la landing original)
+- `/servicios` + `/servicios/<tratamiento>` — una página por tratamiento, con `MedicalProcedure` y FAQ propios
+- `/equipo` — ficha de la doctora, generada desde `medicalTeam`
+- `/blog` + `/blog/<post>`
+- `/aviso-de-privacidad`
+- `/robots.txt`, `/llms.txt`, `/sitemap-index.xml`, `/rss.xml` — dinámicos, se regeneran en cada build
 
-1. "Use this template" en GitHub → nuevo repo → clonar → `npm install`
-2. Editar `src/config/site.config.ts`:
-   - Datos del negocio (tipo de entidad médica, dirección, geo, horarios)
-   - **`medicalTeam`**: cada médico con nombre, cédula profesional, foto y bio
-3. Subir fotos del equipo a `public/team/`
-4. Sustituir `favicon.svg`, `logo.png`, `og-default.png`
-5. Conectar a Vercel/Netlify/Cloudflare Pages
-
-## Escribir un artículo médico
+## Escribir un artículo
 
 ```markdown
 ---
 title: "Título (máx 70 chars)"
 description: "Description para Google (50-160 chars)"
-pubDate: 2026-07-23
-authorId: "dra-ejemplo"        # id en medicalTeam
-reviewedBy: "dra-ejemplo"      # OBLIGATORIO — id en medicalTeam
-reviewDate: 2026-07-23         # OBLIGATORIO
+pubDate: 2026-07-25
+authorId: "dra-cassandra-velasquez"    # id en medicalTeam
+reviewedBy: "dra-cassandra-velasquez"  # OBLIGATORIO — el build falla sin esto
+reviewDate: 2026-07-25                 # OBLIGATORIO
 sources:
   - title: "OMS — Nombre del recurso"
     url: "https://www.who.int/..."
 ---
-
-Contenido en Markdown...
 ```
 
-Push → bloque de revisión, schema MedicalWebPage, fuentes, disclaimer, sitemap, RSS y llms.txt se actualizan solos.
+El bloque de revisión médica, el schema `MedicalWebPage`, las fuentes, el disclaimer, el sitemap, el RSS y el `llms.txt` se actualizan solos.
 
-## Checklist YMYL antes de lanzar
+## Reglas de contenido (salud)
 
-- [ ] Todos los médicos en `medicalTeam` con cédula profesional real
-- [ ] Fotos reales del equipo (no stock) en `/public/team/`
-- [ ] Página /equipo revisada
-- [ ] Coordenadas geo correctas (Google Maps → clic derecho → copiar coordenadas)
-- [ ] Perfil de Google Business vinculado al mismo dominio, teléfono y dirección (NAP consistente)
-- [ ] Validar schema en [Rich Results Test](https://search.google.com/test/rich-results)
-- [ ] Search Console + sitemap enviado
+- Nada de promesas de resultado ni de "sin dolor garantizado".
+- Nada de antes/después que puedan resultar engañosos.
+- Sin precios publicados: el costo se entrega por escrito en la valoración.
+- Cédula profesional y Aviso COFEPRIS siempre visibles en el footer.
+- Todos los CTA van a WhatsApp con mensaje prellenado (`waLink()` en el config).
+
+## Pendientes antes de lanzar
+
+Ver la lista completa al final de `client-brief.md`. Los críticos:
+
+- [ ] Confirmar el correo real del consultorio (`business.email`), hoy es un placeholder.
+- [ ] Verificar coordenadas geo exactas en Google Maps.
+- [ ] Resolver el `AggregateRating` heredado (`business.rating`): igualarlo a las reseñas reales del Perfil de Google Business o ponerlo en `null`. Google prohíbe marcado de reseñas no verificables.
+- [ ] Confirmar la grafía del apellido de la doctora (Velásquez / Velazquez) y dejarla igual en sitio, GBP y cédula.
+- [ ] Validar el aviso de privacidad con el cliente.
+- [ ] Conectar el dominio en Vercel y verificar que el canonical coincide.
+- [ ] Redirect 301 de `magueystudio.mx/santos` al dominio nuevo (cambio en el repo `MagueyStudio`).
+- [ ] Alta en Google Search Console y Bing Webmaster Tools; enviar sitemap.
+- [ ] Crear/optimizar Perfil de Google Business con NAP idéntico al del sitio.

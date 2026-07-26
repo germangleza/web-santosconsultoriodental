@@ -43,8 +43,8 @@ npm run preview  # previsualiza el build
 title: "Título (máx 70 chars)"
 description: "Description para Google (50-160 chars)"
 pubDate: 2026-07-25
-authorId: "dra-cassandra-velasquez"    # id en medicalTeam
-reviewedBy: "dra-cassandra-velasquez"  # OBLIGATORIO — el build falla sin esto
+authorId: "dra-cassandra-velazquez"    # id en medicalTeam
+reviewedBy: "dra-cassandra-velazquez"  # OBLIGATORIO — el build falla sin esto
 reviewDate: 2026-07-25                 # OBLIGATORIO
 sources:
   - title: "OMS — Nombre del recurso"
@@ -69,7 +69,6 @@ Ver la lista completa al final de `client-brief.md`. Los críticos:
 - [ ] Confirmar el correo real del consultorio (`business.email`), hoy es un placeholder.
 - [ ] Verificar coordenadas geo exactas en Google Maps.
 - [ ] Resolver el `AggregateRating` heredado (`business.rating`): igualarlo a las reseñas reales del Perfil de Google Business o ponerlo en `null`. Google prohíbe marcado de reseñas no verificables.
-- [ ] Confirmar la grafía del apellido de la doctora (Velásquez / Velazquez) y dejarla igual en sitio, GBP y cédula.
 - [ ] Validar el aviso de privacidad con el cliente.
 - [ ] Conectar el dominio en Vercel y verificar que el canonical coincide.
 - [ ] Redirect 301 de `magueystudio.mx/santos` al dominio nuevo (cambio en el repo `MagueyStudio`).

@@ -12,7 +12,7 @@
   1. Diagnóstico honesto y presupuesto por escrito antes de empezar.
   2. Odontóloga titulada con cédula profesional y consultorio con Aviso de Funcionamiento COFEPRIS vigente.
   3. Manejo real de pacientes infantiles: se le explica al niño antes de hacerle nada y los papás pueden estar presentes.
-- **Teléfono / WhatsApp / contacto principal:** +52 961 262 4766 · `wa.me/529612624766`
+- **Teléfono / WhatsApp / contacto principal:** +52 961 262 4766 · `wa.me/529612624766` (confirmado por el cliente el 26/07/2026)
 - **Correo:** ⚠️ `hola@santosconsultoriodental.com` — placeholder heredado del JSON-LD original. Confirmar antes de publicar (aparece en el aviso de privacidad y en el schema).
 - **Google Business Profile (URL):** ⚠️ Pendiente. Crear/reclamar y apuntarlo al dominio nuevo.
 
@@ -74,9 +74,9 @@
 
 | Nombre | Cédula profesional | Especialidad | `id` en medicalTeam |
 |--------|--------------------|--------------|---------------------|
-| Dra. Cassandra Velásquez | 1520 6090 (UNICACH) | Cirujana Dentista — Odontología Integral | `dra-cassandra-velasquez` |
+| Dra. Cassandra Velázquez | 1520 6090 (UNICACH) | Cirujana Dentista — Odontología Integral | `dra-cassandra-velazquez` |
 
-⚠️ **Verificar la grafía del apellido.** El documento de migración y la landing usan "Velásquez"; el uniforme y la placa de las fotos del consultorio dicen "Velazquez" / "Velasquez". Debe quedar idéntico en el sitio, en el Perfil de Google Business y en la cédula.
+**Grafía del apellido: Velázquez** (con z y acento en la á), confirmada por el cliente el 26/07/2026. La landing original usaba "Velásquez" — ya corregido en todo el sitio. Debe quedar igual en el Perfil de Google Business y en la cédula.
 
 ## Pendientes antes de publicar
 

@@ -31,7 +31,7 @@ export interface DetalleServicio {
   revisadoEl: string; // YYYY-MM-DD
 }
 
-const REVISOR = 'dra-cassandra-velasquez';
+const REVISOR = 'dra-cassandra-velazquez';
 const REVISION = '2026-07-25';
 
 export const SERVICIOS: Record<string, DetalleServicio> = {

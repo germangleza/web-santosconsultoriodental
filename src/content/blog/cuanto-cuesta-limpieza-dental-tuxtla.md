@@ -2,8 +2,8 @@
 title: "¿Cuánto cuesta una limpieza dental en Tuxtla Gutiérrez?"
 description: "Qué hace que una limpieza dental cueste más o menos en Tuxtla, qué debe incluir y por qué el precio más bajo no siempre es el más barato."
 pubDate: 2026-07-25
-authorId: "dra-cassandra-velasquez"
-reviewedBy: "dra-cassandra-velasquez"
+authorId: "dra-cassandra-velazquez"
+reviewedBy: "dra-cassandra-velazquez"
 reviewDate: 2026-07-25
 tags: ["limpieza dental", "precios", "prevención"]
 sources:

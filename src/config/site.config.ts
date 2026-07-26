@@ -78,14 +78,14 @@ export const SITE = {
   // === Equipo médico (E-E-A-T: Google necesita saber QUIÉN atiende) ===
   medicalTeam: [
     {
-      id: 'dra-cassandra-velasquez',            // Se usa en frontmatter del blog: reviewedBy
-      name: 'Dra. Cassandra Velásquez',
+      id: 'dra-cassandra-velazquez',            // Se usa en frontmatter del blog: reviewedBy
+      name: 'Dra. Cassandra Velázquez',
       title: 'Cirujana Dentista · Odontología Integral',
       license: 'Céd. Prof. 1520 6090',          // Cédula profesional — señal de confianza clave
       licenseSpecialty: '',                     // Sin cédula de especialidad
       licenseIssuer: 'UNICACH',
       university: 'Universidad Autónoma de Chiapas (UNACH)',
-      photo: '/team/dra-cassandra-velasquez.png',
+      photo: '/team/dra-cassandra-velazquez.png',
       bio: 'Cirujana Dentista con más de 8 años de práctica clínica en odontología integral y odontopediatría en Tuxtla Gutiérrez. Su enfoque: explicar el diagnóstico y el costo antes de tratar, para que el paciente decida con información.',
       sameAs: [] as string[],                   // ⚠️ Agregar Doctoralia / Instagram cuando se confirmen
     },
